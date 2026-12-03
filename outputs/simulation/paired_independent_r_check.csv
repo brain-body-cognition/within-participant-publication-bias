@@ -1,0 +1,2 @@
+"n","rho","delta","reps","seed","pet_intercept_same","pet_intercept_same_mcse","pet_intercept_independent_r","pet_intercept_independent_r_mcse","pet_intercept_population_standardiser","pet_intercept_population_standardiser_mcse","pet_intercept_asymptotic"
+100,0.8,0.4,100000,1958691351,0.222796846460979,0.00232693116551237,0.399347153200909,0.00237004651682476,0.39669942120229,0.00218809551633534,0.222222222222222

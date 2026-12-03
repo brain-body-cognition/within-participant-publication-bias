@@ -1,0 +1,29 @@
+"dataset","label","effect_direction","k","paired_effects","r_pooled"
+"AGL_phonotactics","Phonotactic learning","positive",47,47,0.59292474484961
+"AGL_soundsDL","Sound-sequence learning","positive",20,0,NA
+"audiovisual_congruence","Audiovisual congruence","positive",92,0,NA
+"catBias","Categorisation bias","positive",78,0,NA
+"Cross-situational_word-learning","Cross-situational word learning","positive",49,1,0.444803255818627
+"famWord","Familiar word recognition","positive",34,34,0.488729809971326
+"function_word_segmentation","Function word segmentation","positive",17,17,0.659718185141177
+"gaze_following","Gaze following (live)","positive",21,0,NA
+"infant_directed_speech_preference","Infant-directed speech preference","positive",117,95,0.66400881788285
+"label_advantage","Label advantage","positive",102,0,NA
+"language-discrimination","Language discrimination","negative",153,126,0.544256134340419
+"Mispron","Mispronunciation sensitivity","positive",251,83,0.281925814342048
+"mutual_exclusivity","Mutual exclusivity","positive",146,0,NA
+"nat_speech_pref","Native speech preference","positive",55,55,0.542662379970436
+"NaturalSpeechSegmentation_Neuro","Neural word segmentation","positive",6,0,NA
+"neonatal_imitation","Neonatal imitation","positive",336,0,NA
+"phonemic_discrimination_native","Native phonemic discrimination","positive",144,76,0.460645951880263
+"phonemic_discrimination_nonnative","Non-native phonemic discrimination","positive",49,19,0.498736842105263
+"ruleLearning","Rule learning","positive",95,95,0.554489225879599
+"simple_arithmetic_competences","Simple arithmetic","positive",14,14,0.499999999999999
+"statSeg","Statistical word segmentation","negative",103,103,0.6220357462759
+"switchTask","Switch task","negative",143,94,0.474464118895414
+"symbolism","Sound symbolism","positive",44,14,0.302857142857143
+"SyntacticBootstrapping","Syntactic bootstrapping","positive",60,0,NA
+"video_based_gaze_following","Gaze following (video)","positive",52,0,NA
+"VideoDeficit","Video deficit","positive",122,15,0.450415266666666
+"word_recognition","Online word recognition","positive",15,0,NA
+"word_segmentation","Word segmentation","positive",299,299,0.571381219059984
