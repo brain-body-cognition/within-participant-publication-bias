@@ -1,6 +1,6 @@
 {
-  "title": "Data and analysis code for: Standard Errors That Depend on Effect Size Distort Publication Bias Corrections in Within-Participant Meta-Analysis",
-  "description": "Prepared study-level datasets, simulation scripts, reanalysis scripts, saved simulation and RoBMA MCMC summaries, variable codebook, pinned R/JAGS environment, and publication figures for Lindsay (2026), Standard Errors That Depend on Effect Size Distort Publication Bias Corrections in Within-Participant Meta-Analysis. Analysis code is MIT-licensed; prepared study-level tables derive from published meta-analyses (Giménez-Fernández et al., 2022; Holgado et al., 2023; MetaLab) as documented in README.md. The companion RoBMA 4.0 fork adding sei_bias is archived separately at https://github.com/shanelindsay/RoBMA (commit 144721c).",
+  "title": "Data and analysis code for: Publication Bias Corrections Fail for Within-Participant Standardised Mean Differences",
+  "description": "Prepared study-level datasets, simulation scripts, reanalysis scripts, saved simulation and RoBMA MCMC summaries, variable codebook, pinned R/JAGS environment, and publication figures for Lindsay (2026), Publication Bias Corrections Fail for Within-Participant Standardised Mean Differences. Analysis code is MIT-licensed; prepared study-level tables derive from published meta-analyses (Giménez-Fernández et al., 2022; Holgado et al., 2023; MetaLab) as documented in README.md. The companion RoBMA 4.0 fork adding sei_bias is archived separately at https://github.com/shanelindsay/RoBMA (commit 144721c).",
   "upload_type": "software",
   "creators": [
     {

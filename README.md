@@ -1,6 +1,6 @@
-# Standard Errors That Depend on Effect Size Distort Publication Bias Corrections in Within-Participant Meta-Analysis
+# Publication Bias Corrections Fail for Within-Participant Standardised Mean Differences
 
-This package contains the prepared datasets, R scripts, saved simulation and MCMC summaries, and generated figures supporting Lindsay (2026), *Standard Errors That Depend on Effect Size Distort Publication Bias Corrections in Within-Participant Meta-Analysis* (main text and Supplement S1–S4).
+This package contains the prepared datasets, R scripts, saved simulation and MCMC summaries, and generated figures supporting Lindsay (2026), *Publication Bias Corrections Fail for Within-Participant Standardised Mean Differences* (main text and Supplement S1–S4).
 
 ## Contents
 
