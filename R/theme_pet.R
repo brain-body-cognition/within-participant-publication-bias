@@ -8,7 +8,7 @@ pet_ref_col  <- "#C9CFD8"
 
 pet_pal_methods <- c(
   "Conventional SE"              = "#B84A39",
-  "Design-based precision"       = "#1D4E78",
+  "Modified SE"                  = "#1D4E78",
   "Each study's own correlation" = "#5E8FB8",
   "Variance-stabilised effects"  = "#B5862C"
 )

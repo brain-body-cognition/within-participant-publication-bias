@@ -16,7 +16,7 @@ Each row is one primary experiment from Giménez-Fernández et al. (2021; biased
 | `vi` | numeric | Conventional sampling variance, 1/*n* + *d*z²/(2*n*). |
 | `sei` | numeric | Conventional standard error, √`vi`. |
 | `design` | character | Design classification (`change_score` for all rows). |
-| `design_precision` | numeric | Design-based precision predictor, 1/√*n*. |
+| `design_precision` | numeric | Modified standard error, 1/√*n*. |
 
 ### `data/metalab_literatures.csv`
 
@@ -50,7 +50,7 @@ One row per analysed effect size across the 28 MetaLab literatures (2,664 rows t
 | `correlation_source` | character | Origin of the correlation used for a paired raw-score effect: reported, reconstructed from study statistics, or imputed by the archive. Missing for other precision formulas. |
 | `r_archived` | numeric | Archived within-person correlation for `paired_marginal` rows (`NA` otherwise). |
 | `design_precision_study_r` | numeric | Precision predictor using the archived correlation for each paired row; used to compute unexplained SE variance (1 − *R*²) and Supplement Table S5. |
-| `design_precision` | numeric | Primary design-based precision, evaluating paired raw-score effects at the literature-wide `r_pooled` from `metalab_literatures.csv`. |
+| `design_precision` | numeric | Primary modified standard error, evaluating paired raw-score effects at the literature-wide `r_pooled` from `metalab_literatures.csv`. |
 
 ### `data/metalab_removed_rows.csv`
 
@@ -122,13 +122,14 @@ Aggregated Study 1 RoBMA simulation summaries (Figure 5, Table S2, and Table S3)
 - `tableS1_paired_limits.csv` — simulated fixed-*n* paired PET/PEESE estimates against closed-form limits (Table S1).
 - `variance_share_check.csv` — accuracy of *t*²/(*t*² + 2*N*) with and without Hedges' *J* across 50,000 simulated studies per cell.
 - `trimfill_check.csv` — proportion and direction of trim-and-fill imputations across 300 unbiased one-sample literatures at μ = 0.8.
+- `robma_nonsignificant_before_selection.csv` — exact share of generated one-sample studies that are nonsignificant (one-sided *p* ≥ .05) before selection in the RoBMA simulation, by true mean effect (13% at μ = 0.8).
 - `paired_independent_r_check.csv` — participant-level check at *n* = 100, ρ = .8, δ = 0.4 comparing same-sample *r*, independent-sample *r*, and population standardiser.
 
 ## Study 2 reanalysis outputs (`outputs/reanalysis/`)
 
 - `study2_robma_saved.csv` — saved RoBMA MCMC summaries for all 30 empirical datasets under `conventional` and `design` precision (`mu_mean`, `mu_lower`, `mu_upper`, `mu_conditional_*`, `BF10_effect`, `BF_bias`, `P_no_adjustment`, `P_selection`, `P_PET`, `P_PEESE`, `max_rhat`, `min_ess`, `convergence_warning`).
 - `study2_cases.csv` — all values reported in Table 2 for Probabilistic cuing and Mental fatigue.
-- `study2_empirical_vst.csv` — conventional, design-based, and variance-stabilised (`transformed`) frequentist estimates for Mutual exclusivity, Probabilistic cuing, and Mental fatigue.
+- `study2_empirical_vst.csv` — conventional, modified-SE, and variance-stabilised (`transformed`) frequentist estimates for Mutual exclusivity, Probabilistic cuing, and Mental fatigue.
 - `metalab_literatures.csv` — literature-level estimates across all 28 MetaLab literatures (Supplement Table S4), ordered by `unexplained_se_var` (1 − *R*²).
 - `metalab_counts.csv` — threshold counts reported in Table 3 across all 27 literatures (*k* ≥ 10), literatures with an unadjusted mean ≥ 0.5, and literatures with unexplained SE variance > .33.
 - `metalab_paired_comparison.csv` — study-specific *r* versus pooled *r* regression comparisons across the 17 paired MetaLab literatures (Supplement Table S5).
@@ -148,6 +149,6 @@ In the independent-correlation check, `delta` is the population mean difference 
 
 For simulated ensembles, `bias` is the mean estimate minus the true effect, `rmse` the root mean square error, and `coverage` the fraction of model-averaged 95% intervals containing the true effect. `median_BF_bias` and `median_BF10_effect` are medians across literatures. `share_BF_bias_over_10` and `share_BF10_over_3` are the fractions above the indicated thresholds. In the bridge comparison, `_bridge` identifies separately fitted component models and `_ensemble` the product-space sampler. `estimate_*` gives the mean effect, `P_PET_PEESE_*` and `P_selection_*` the mean posterior probabilities, and `median_bias_BF_bridge` the median inclusion Bayes factor. `agree_on_BF_over_3` is the fraction of matched literatures for which both methods give the same decision at that threshold.
 
-**Empirical summaries.** For the adult cases and MetaLab datasets, `papers` counts distinct paper identifiers. `unexplained_se_var` is 1 − *R*² from regressing log conventional SE on log design-based precision (using the archived effect-specific correlation for paired rows). `unadjusted` gives the REML random-effects mean and `trim_and_fill` the adjusted estimate. `pet`, `peese` and `petpeese` identify fitted intercepts or the estimate chosen by conditional PET-PEESE. `egger_p` is the two-sided slope test. `robma_mu` and `robma_bf_bias` are the model-averaged mean and publication bias Bayes factor. Suffixes identify the conventional predictor, the primary design predictor, or the predictor using each effect's archived correlation (`study_r`). `lower` and `upper` identify 95% interval endpoints, frequentist confidence intervals for regressions and posterior credible intervals for RoBMA.
+**Empirical summaries.** For the adult cases and MetaLab datasets, `papers` counts distinct paper identifiers. `unexplained_se_var` is 1 − *R*² from regressing log conventional SE on log modified standard error (using the archived effect-specific correlation for paired rows). `unadjusted` gives the REML random-effects mean and `trim_and_fill` the adjusted estimate. `pet`, `peese` and `petpeese` identify fitted intercepts or the estimate chosen by conditional PET-PEESE. `egger_p` is the two-sided slope test. `robma_mu` and `robma_bf_bias` are the model-averaged mean and publication bias Bayes factor. Suffixes identify the conventional predictor, the primary design predictor, or the predictor using each effect's archived correlation (`study_r`). `lower` and `upper` identify 95% interval endpoints, frequentist confidence intervals for regressions and posterior credible intervals for RoBMA.
 
 In the variance-stabilised empirical check, `estimator` and `precision` identify the method and predictor. `estimate`, `lower` and `upper` are on the original effect scale. `slope_p` is the two-sided slope test where applicable and `selected` identifies the regression chosen by conditional PET-PEESE. In the count tables, `subset` identifies the inclusion rule and `literatures` its denominator. `egger_sig_*` counts two-sided slope tests below .05, `opposite_sign_pet_*` counts PET intercepts opposite the unadjusted mean, and `robma_bf_over_3_*` counts bias Bayes factors above 3. In the dependence table, `independent`, `multilevel` and `cluster_robust` are the corresponding significant Egger counts for independent effects, effects nested within papers and paper-clustered standard errors.

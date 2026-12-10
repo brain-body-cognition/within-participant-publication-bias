@@ -282,9 +282,9 @@ p2_c <- ggplot(me, aes(x = yi, y = design_precision)) +
   scale_fill_manual(values = bcol, guide = "none") +
   scale_colour_manual(values = bcol, guide = "none") +
   labs(tag = "C",
-       title = expression(bold("Design-based precision (1/") * bold(sqrt(italic(n))) * bold(")")),
+       title = expression(bold("Modified SE (1/") * bold(sqrt(italic(n))) * bold(")")),
        x = expression("Observed effect (Hedges' " * italic(g) * ")"),
-       y = expression("Design-based precision (1/" * sqrt(italic(n)) * ")")) +
+       y = expression("Modified SE (1/" * sqrt(italic(n)) * ")")) +
   base_me_theme()
 
 get_leg_grob <- function(p) {
@@ -488,9 +488,22 @@ save_fig(item_plot(sim$item == "effect_k" & abs(sim$retain - 0.1) < 1e-9, "True 
 # Figure 5: RoBMA simulation summary
 # ---------------------------------------------------------------------------
 
+# Share of generated one-sample studies that are nonsignificant before selection in the
+# RoBMA simulation (n uniform on 10:40, delta ~ Normal(mu, 0.3), one-sided p < .05).
+# Marginally over delta, t / sqrt(n * tau^2 + 1) is noncentral t with df = n - 1.
+tau_sim <- 0.3
+n_sim <- 10:40
+nonsig <- data.frame(mu_true = c(0, 0.4, 0.8, 1.2))
+nonsig$share_nonsignificant <- sapply(nonsig$mu_true, function(mu) {
+  scale_n <- sqrt(n_sim * tau_sim^2 + 1)
+  mean(pt(qt(.95, n_sim - 1) / scale_n, n_sim - 1, ncp = sqrt(n_sim) * mu / scale_n))
+})
+write.csv(nonsig, "outputs/simulation/robma_nonsignificant_before_selection.csv", row.names = FALSE)
+
+
 rs <- read.csv("outputs/simulation/robma_summary.csv", stringsAsFactors = FALSE)
 rs$precision <- factor(rs$precision, levels = c("conventional", "design"),
-                       labels = c("Conventional SE", "Design-based precision"))
+                       labels = c("Conventional SE", "Modified SE"))
 rs$selection <- factor(ifelse(rs$retain == 1, "No selective publication", "Strong selective publication"),
                        levels = c("No selective publication", "Strong selective publication"))
 key_r <- c("mu_true", "retain", "precision", "selection", "reps")
@@ -501,7 +514,7 @@ long_r <- rbind(
 )
 long_r$panel <- factor(long_r$panel, levels = unique(long_r$panel))
 ref_r <- data.frame(panel = factor("Model-averaged estimate", levels = levels(long_r$panel)), x = c(0, 1.2), y = c(0, 1.2))
-cols_r <- pet_pal_methods[c("Conventional SE", "Design-based precision")]
+cols_r <- pet_pal_methods[c("Conventional SE", "Modified SE")]
 
 p5 <- ggplot(long_r, aes(mu_true, value, colour = precision, linetype = selection)) +
   pet_panel_axes() +
@@ -647,7 +660,7 @@ leg6_plot <- ggplot() +
 
 agg_png(file.path(fig_dir, "fig6_study2_cases.png"), width = 7.4, height = 5.4, units = "in", res = 300)
 p6 <- (build_row6("conv", "Conventional\nstandard error", TRUE, FALSE, "A") /
-       build_row6("des", expression(atop("Design-based", "precision (1/" * sqrt(italic(n)) * ")")), FALSE, TRUE, "B") /
+       build_row6("des", expression(atop("Modified SE", "(1/" * sqrt(italic(n)) * ")")), FALSE, TRUE, "B") /
        wrap_elements(get_leg_grob(leg6_plot))) +
   plot_layout(heights = c(1, 1.04, 0.14))
 print(p6); invisible(dev.off())
@@ -660,7 +673,7 @@ ml_k10 <- ml_sum[ml_sum$k >= 10, ]
 ml_k10 <- ml_k10[order(ml_k10$unexplained_se_var), ]
 stopifnot(nrow(ml_k10) == 27L)
 
-kinds_m <- c("Conventional SE", "Design-based precision")
+kinds_m <- c("Conventional SE", "Modified SE")
 cols_m <- pet_pal_methods[kinds_m]
 fmt_prop <- function(v) sub("^0", "", sprintf("%.2f", v))
 
@@ -726,7 +739,7 @@ leg7_grob <- gTree(children = gList(
            gp = gpar(fontfamily = "Noto Sans", fontsize = 6.5, col = pet_ink)),
   pointsGrob(x = unit(0.08, "npc"), y = unit(0.20, "npc"), pch = 21, size = unit(2.2, "mm"),
              gp = gpar(col = "white", fill = cols_m[[2]], lwd = 0.7)),
-  textGrob("Design-based precision", x = unit(0.19, "npc"), y = unit(0.20, "npc"), just = "left",
+  textGrob("Modified SE", x = unit(0.19, "npc"), y = unit(0.20, "npc"), just = "left",
            gp = gpar(fontfamily = "Noto Sans", fontsize = 6.5, col = pet_ink)),
   textGrob("(PET intercepts on top axis)", x = unit(0.02, "npc"), y = unit(0.06, "npc"), just = "left",
            gp = gpar(fontfamily = "Noto Sans", fontsize = 5.9, col = pet_ink_soft))
@@ -763,11 +776,11 @@ stripe_ml <- data.frame(
 )
 
 # Figure 8: Dumbbell comparison of PET-PEESE (Panel A) and RoBMA (Panel B)
-key_levels8 <- c("Unadjusted", "Conventional SE", "Design-based precision")
+key_levels8 <- c("Unadjusted", "Conventional SE", "Modified SE")
 fill_vals8 <- c(
   "Unadjusted"             = "white",
   "Conventional SE"        = pet_pal_methods[["Conventional SE"]],
-  "Design-based precision" = pet_pal_methods[["Design-based precision"]]
+  "Modified SE" = pet_pal_methods[["Modified SE"]]
 )
 
 make_dumb_panel <- function(conv_vec, des_vec, title_txt, tag_txt, show_y = TRUE, show_thresh_lab = FALSE) {
@@ -784,7 +797,7 @@ make_dumb_panel <- function(conv_vec, des_vec, title_txt, tag_txt, show_y = TRUE
     geom_point(data = data.frame(ynum = ml_k10$ynum, est = conv_vec), aes(x = est, y = ynum),
                shape = 21, fill = fill_vals8[["Conventional SE"]], colour = "white", size = 2.15, stroke = 0.28) +
     geom_point(data = data.frame(ynum = ml_k10$ynum, est = des_vec), aes(x = est, y = ynum),
-               shape = 21, fill = fill_vals8[["Design-based precision"]], colour = "white", size = 2.15, stroke = 0.28) +
+               shape = 21, fill = fill_vals8[["Modified SE"]], colour = "white", size = 2.15, stroke = 0.28) +
     annotate("segment", x = -Inf, xend = Inf, y = -Inf, yend = -Inf, colour = pet_axis_col, linewidth = 0.42) +
     scale_x_continuous(limits = c(-1.12, 2.12), breaks = c(-1, 0, 1, 2), expand = c(0, 0), labels = fmt_minus) +
     scale_y_continuous(breaks = seq_along(y_levels_ml), labels = y_levels_ml, expand = expansion(add = c(0.6, 0.6))) +
@@ -812,7 +825,7 @@ leg8_plot <- ggplot(data.frame(x = 1:3, y = 1, key = factor(key_levels8, levels 
     values = fill_vals8, name = NULL,
     guide = guide_legend(nrow = 1, override.aes = list(
       alpha = 1, shape = c(23, 21, 21), fill = unname(fill_vals8),
-      colour = c(pet_ink, fill_vals8[["Conventional SE"]], fill_vals8[["Design-based precision"]]),
+      colour = c(pet_ink, fill_vals8[["Conventional SE"]], fill_vals8[["Modified SE"]]),
       size = c(2.4, 2.3, 2.3), stroke = c(0.8, 0.3, 0.3)
     ))
   ) +
@@ -833,24 +846,24 @@ pp_rows <- lapply(seq_len(nrow(ml_k10)), function(i) {
                est = ml_k10$unadjusted[i], lo = ml_k10$unadjusted_lower[i], hi = ml_k10$unadjusted_upper[i]),
     data.frame(ylabel = ml_k10$ylabel[i], which = "PET-PEESE (conventional SE)",
                est = pp_c$estimate, lo = pp_c$lower, hi = pp_c$upper),
-    data.frame(ylabel = ml_k10$ylabel[i], which = "PET-PEESE (design-based precision)",
+    data.frame(ylabel = ml_k10$ylabel[i], which = "PET-PEESE (modified SE)",
                est = pp_d$estimate, lo = pp_d$lower, hi = pp_d$upper)
   )
 })
 est_s8 <- do.call(rbind, pp_rows)
 est_s8$ylabel <- factor(est_s8$ylabel, levels = y_levels_ml)
 est_s8$which <- factor(est_s8$which, levels = c(
-  "Unadjusted", "PET-PEESE (conventional SE)", "PET-PEESE (design-based precision)"
+  "Unadjusted", "PET-PEESE (conventional SE)", "PET-PEESE (modified SE)"
 ))
 lim_s8 <- c(-2.0, 3.0)
 est_s8$lo_s <- pmin(pmax(est_s8$lo, lim_s8[1]), lim_s8[2])
 est_s8$hi_s <- pmin(pmax(est_s8$hi, lim_s8[1]), lim_s8[2])
 est_s8$clip_hi <- est_s8$hi > lim_s8[2]
-dodge_offsets <- c("Unadjusted" = -0.22, "PET-PEESE (conventional SE)" = 0, "PET-PEESE (design-based precision)" = 0.22)
+dodge_offsets <- c("Unadjusted" = -0.22, "PET-PEESE (conventional SE)" = 0, "PET-PEESE (modified SE)" = 0.22)
 est_s8$ynum <- as.numeric(est_s8$ylabel) + unname(dodge_offsets[as.character(est_s8$which)])
 cols_s8 <- c("Unadjusted" = "#646C77",
              "PET-PEESE (conventional SE)" = pet_pal_methods[["Conventional SE"]],
-             "PET-PEESE (design-based precision)" = pet_pal_methods[["Design-based precision"]])
+             "PET-PEESE (modified SE)" = pet_pal_methods[["Modified SE"]])
 
 p_s8 <- ggplot(est_s8, aes(x = est, y = ynum, colour = which)) +
   geom_rect(data = stripe_ml, aes(xmin = -Inf, xmax = Inf, ymin = ymin, ymax = ymax),
